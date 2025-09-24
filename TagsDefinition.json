@@ -1,0 +1,195 @@
+{
+  "version": "1.0",
+  "tags": {
+    "group": [
+      {
+        "name": "BG(groupName)",
+        "description": "简单的分组，将属性归并到一个模块内。参数：组名称（可使用下划线_表示层级关系，如Group1_SubGroup）"
+      },
+      {
+        "name": "HG(groupName)",
+        "description": "水平排列的分组，组内的属性会水平排列。参数：组名称（可使用下划线_表示层级关系，如Group1_SubGroup）"
+      },
+      {
+        "name": "TG(groupName)",
+        "description": "开关显隐分组，通过Toggle控制组内其他属性的显示与隐藏。参数：组名称（可使用下划线_表示层级关系，如Group1_SubGroup）"
+      },
+      {
+        "name": "FD(groupName)",
+        "description": "卷展分组，可以折叠/展开的分组。参数：组名称（可使用下划线_表示层级关系，如Group1_SubGroup）"
+      },
+      {
+        "name": "SIF(propertyName)",
+        "description": "条件显示标签，当指定属性为真/非零时显示。参数：目标属性名"
+      },
+      {
+        "name": "SIF(propertyName,compareFunc)",
+        "description": "条件显示标签，当指定属性满足比较条件时显示。参数：目标属性名，比较函数(E,!=,G,L,GE,LE)"
+      },
+      {
+        "name": "SIF(propertyName,compareFunc,vectorElement)",
+        "description": "条件显示标签，当指定向量/颜色属性的特定分量满足比较条件时显示。参数：目标属性名，比较函数(E,!=,G,L,GE,LE)，向量元素(X/Y/Z/W或R/G/B/A)"
+      },
+      {
+        "name": "HIF(propertyName)",
+        "description": "条件隐藏标签，当指定属性为真/非零时隐藏。参数：目标属性名"
+      },
+      {
+        "name": "HIF(propertyName,compareFunc)",
+        "description": "条件隐藏标签，当指定属性满足比较条件时隐藏。参数：目标属性名，比较函数(E,!=,G,L,GE,LE)"
+      },
+      {
+        "name": "HIF(propertyName,compareFunc,vectorElement)",
+        "description": "条件隐藏标签，当指定向量/颜色属性的特定分量满足比较条件时隐藏。参数：目标属性名，比较函数(E,!=,G,L,GE,LE)，向量元素(X/Y/Z/W或R/G/B/A)"
+      }
+    ],
+    "data": [
+      {
+        "name": "TT(value)",
+        "description": "目标值标签，设置一个浮点数目标值。参数：浮点数值"
+      },
+      {
+        "name": "TT(x,y,z,w)",
+        "description": "目标值标签，设置一个向量目标值。参数：x分量，y分量，z分量，w分量"
+      },
+      {
+        "name": "Order(orderValue)",
+        "description": "排序标签，指定属性的排序优先级。参数：排序值(整数，默认50)"
+      },
+      {
+        "name": "Space(spaceValue)",
+        "description": "间隔标签，设置当前元素与前一元素的间隔大小。参数：间隔值(浮点数)"
+      },
+      {
+        "name": "HideLabel",
+        "description": "隐藏标签，添加此标签的属性不会显示标签文本"
+      },
+      {
+        "name": "TTO(textureName)",
+        "description": "纹理平铺偏移标签，独立绘制纹理的Tilling和Offset属性。参数：纹理属性名"
+      },
+      {
+        "name": "TTO(textureName,drawUpon)",
+        "description": "纹理平铺偏移标签，独立绘制纹理的Tilling和Offset属性。参数：纹理属性名，是否在属性上方绘制(true/false)"
+      },
+      {
+        "name": "TAC(colorName)",
+        "description": "纹理与颜色组合标签，将纹理与颜色属性组合显示。参数：颜色属性名"
+      },
+      {
+        "name": "MT",
+        "description": "小纹理标签，纹理属性会以小图标的形式绘制"
+      },
+      {
+        "name": "URL(url)",
+        "description": "URL链接标签，添加一个可点击的URL链接。参数：URL地址"
+      },
+      {
+        "name": "MB(messageType)",
+        "description": "消息框标签，显示一个消息框。参数：消息类型(Info/Warning/Error)"
+      },
+      {
+        "name": "MB(messageType,propertyName,compareFunc)",
+        "description": "条件消息框标签，当指定属性满足条件时显示消息框。参数：消息类型(Info/Warning/Error)，目标属性名，比较函数(E,!=,G,L,GE,LE)"
+      },
+      {
+        "name": "MB(messageType,propertyName,compareFunc,vectorElement)",
+        "description": "条件消息框标签，当指定向量/颜色属性的特定分量满足条件时显示消息框。参数：消息类型(Info/Warning/Error)，目标属性名，比较函数(E,!=,G,L,GE,LE)，向量元素(X/Y/Z/W或R/G/B/A)"
+      },
+      {
+        "name": "R",
+        "description": "重置按钮标签，添加一个重置按钮"
+      }
+    ],
+    "drawer": [
+      {
+        "name": "Dir2D",
+        "description": "2D方向绘制器，将向量的xy分量以坐标系的形式绘制"
+      },
+      {
+        "name": "Dir2D(zIntensity)",
+        "description": "2D方向绘制器，将向量的xy分量以坐标系的形式绘制，可选择是否使用z分量作为强度。参数：是否使用z分量作为强度(true/false)"
+      },
+      {
+        "name": "MMS(min,max)",
+        "description": "范围滑动条绘制器，将向量的x和y分量绘制为范围滑动条。参数：最小值，最大值"
+      },
+      {
+        "name": "MMS(min,max,xElement,yElement)",
+        "description": "范围滑动条绘制器，将向量的两个指定分量绘制为范围滑动条。参数：最小值，最大值，第一个分量(x/y/z/w)，第二个分量(x/y/z/w)"
+      },
+      {
+        "name": "ST",
+        "description": "平铺与偏移绘制器，将向量的四个分量绘制为平铺(xy)和偏移(zw)"
+      },
+      {
+        "name": "ST(singleLine)",
+        "description": "平铺与偏移绘制器，将向量的四个分量绘制为平铺(xy)和偏移(zw)。参数：是否单行显示(true/false)"
+      },
+      {
+        "name": "V1(name)",
+        "description": "向量单分量绘制器，只显示向量的一个分量。参数：分量名称"
+      },
+      {
+        "name": "V2(name1,name2)",
+        "description": "向量双分量绘制器，显示向量的两个分量。参数：第一个分量名称，第二个分量名称"
+      },
+      {
+        "name": "V3(name1,name2,name3)",
+        "description": "向量三分量绘制器，显示向量的三个分量。参数：第一个分量名称，第二个分量名称，第三个分量名称"
+      },
+      {
+        "name": "V4S(name1)",
+        "description": "向量分量绘制器，显示向量的一个分量。参数：分量名称"
+      },
+      {
+        "name": "V4S(name1,name2)",
+        "description": "向量分量绘制器，显示向量的两个分量。参数：第一个分量名称，第二个分量名称"
+      },
+      {
+        "name": "V4S(name1,name2,name3)",
+        "description": "向量分量绘制器，显示向量的三个分量。参数：第一个分量名称，第二个分量名称，第三个分量名称"
+      },
+      {
+        "name": "V4S(name1,name2,name3,name4)",
+        "description": "向量分量绘制器，分别显示向量的四个分量。参数：x分量名称，y分量名称，z分量名称，w分量名称"
+      },
+      {
+        "name": "VX",
+        "description": "向量X分量绘制器，只显示向量的X分量"
+      },
+      {
+        "name": "VXY",
+        "description": "向量XY分量绘制器，只显示向量的XY分量"
+      },
+      {
+        "name": "VXYZ",
+        "description": "向量XYZ分量绘制器，只显示向量的XYZ分量"
+      },
+      {
+        "name": "VX_Y",
+        "description": "向量X_Y分量绘制器，分别显示向量的X和Y分量"
+      },
+      {
+        "name": "VX_YZ",
+        "description": "向量X_YZ分量绘制器，分别显示向量的X和YZ分量"
+      },
+      {
+        "name": "VX_YZW",
+        "description": "向量X_YZW分量绘制器，分别显示向量的X和YZW分量"
+      },
+      {
+        "name": "VXY_Z",
+        "description": "向量XY_Z分量绘制器，分别显示向量的XY和Z分量"
+      },
+      {
+        "name": "VXY_ZW",
+        "description": "向量XY_ZW分量绘制器，分别显示向量的XY和ZW分量"
+      },
+      {
+        "name": "VXYZ_W",
+        "description": "向量XYZ_W分量绘制器，分别显示向量的XYZ和W分量"
+      }
+    ]
+  }
+}
