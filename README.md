@@ -1,6 +1,7 @@
 # Unity Shader Property Tags
 
 这个 VSCode 扩展为 Unity Shader 文件中的BZShaderGUI 的自定义 propertyag 提供补全提示功能，支持 BZShaderGUI 的所有标签。
+BZShaderGUI 商城地址 https://assetstore.unity.com/packages/tools/gui/bzshadergui-279195
 
 ## 功能
 
