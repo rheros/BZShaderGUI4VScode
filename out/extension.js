@@ -3,112 +3,162 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.deactivate = exports.activate = void 0;
 const vscode = require("vscode");
+const fs = require("fs");
+const path = require("path");
+/**
+ * Shader 标签自动完成提供程序
+ * 提供 Unity Shader 文件中自定义 property tag 的补全提示
+ */
 class ShaderTagCompletionProvider {
-    constructor() {
-        this.tagDefinitions = this.loadTagDefinitions();
-        console.log(`Loaded ${this.tagDefinitions.length} tag definitions`);
+    constructor(context) {
+        this.context = context;
+        this.tagDefinitions = [];
+        this.loadTagDefinitions();
     }
+    /**
+     * 从 TagsDefinition.json 文件中加载标签定义
+     */
     loadTagDefinitions() {
-        const tagsDefinition = {
-            version: "1.0",
-            tags: {
-                group: [
-                    { name: "BG(groupName)", description: "简单的分组" },
-                    { name: "HG(groupName)", description: "水平排列的分组" },
-                    { name: "TG(groupName)", description: "开关显隐分组" },
-                    { name: "FD(groupName)", description: "卷展分组" },
-                    { name: "SIF(propertyName)", description: "条件显示标签" },
-                    { name: "HIF(propertyName)", description: "条件隐藏标签" }
-                ],
-                data: [
-                    { name: "TT(value)", description: "目标值标签" },
-                    { name: "Order(orderValue)", description: "排序标签" },
-                    { name: "Space(spaceValue)", description: "间隔标签" },
-                    { name: "HideLabel", description: "隐藏标签" },
-                    { name: "TTO(textureName)", description: "纹理平铺偏移标签" },
-                    { name: "TAC(colorName)", description: "纹理与颜色组合标签" },
-                    { name: "MT", description: "小纹理标签" },
-                    { name: "URL(url)", description: "URL链接标签" },
-                    { name: "MB(messageType)", description: "消息框标签" },
-                    { name: "R", description: "重置按钮标签" }
-                ],
-                drawer: [
-                    { name: "Dir2D", description: "2D方向绘制器" },
-                    { name: "MMS(min,max)", description: "范围滑动条绘制器" },
-                    { name: "ST", description: "平铺与偏移绘制器" },
-                    { name: "V1(name)", description: "向量单分量绘制器" },
-                    { name: "V2(name1,name2)", description: "向量双分量绘制器" },
-                    { name: "V3(name1,name2,name3)", description: "向量三分量绘制器" },
-                    { name: "V4S(name1,name2,name3,name4)", description: "向量分量绘制器" }
-                ]
-            }
-        };
-        const tagDefinitions = [];
-        // 添加分组标签
-        tagsDefinition.tags.group.forEach(tag => {
-            const item = new vscode.CompletionItem(tag.name, vscode.CompletionItemKind.Keyword);
-            item.detail = `分组标签: ${tag.name}`;
-            item.documentation = tag.description;
-            tagDefinitions.push(item);
-        });
-        // 添加数据标签
-        tagsDefinition.tags.data.forEach(tag => {
-            const item = new vscode.CompletionItem(tag.name, vscode.CompletionItemKind.Property);
-            item.detail = `数据标签: ${tag.name}`;
-            item.documentation = tag.description;
-            tagDefinitions.push(item);
-        });
-        // 添加绘制器标签
-        tagsDefinition.tags.drawer.forEach(tag => {
-            const item = new vscode.CompletionItem(tag.name, vscode.CompletionItemKind.Function);
-            item.detail = `绘制器标签: ${tag.name}`;
-            item.documentation = tag.description;
-            tagDefinitions.push(item);
-        });
-        return tagDefinitions;
-    }
-    provideCompletionItems(document, position) {
-        const lineText = document.lineAt(position).text;
-        const linePrefix = lineText.substring(0, position.character);
-        console.log(`Checking completion at line ${position.line}: ${lineText}`);
-        const inProperties = this.isInPropertiesBlock(document, position);
-        const atTagPosition = this.isInPropertyTagsPosition(linePrefix);
-        console.log(`inProperties: ${inProperties}, atTagPosition: ${atTagPosition}`);
-        if (inProperties && atTagPosition) {
-            console.log('Returning tag completions');
-            return this.tagDefinitions;
+        try {
+            // 获取 TagsDefinition.json 文件的路径
+            const tagsDefinitionPath = path.join(this.context.extensionPath, 'TagsDefinition.json');
+            // 读取文件内容
+            const fileContent = fs.readFileSync(tagsDefinitionPath, 'utf8');
+            // 解析 JSON 内容
+            const tagsDefinition = JSON.parse(fileContent);
+            // 清空现有标签定义
+            this.tagDefinitions = [];
+            // 添加分组标签
+            tagsDefinition.tags.group.forEach(tag => {
+                const item = new vscode.CompletionItem(tag.name, vscode.CompletionItemKind.Keyword);
+                item.detail = `分组标签: ${tag.name}`;
+                item.documentation = new vscode.MarkdownString(tag.description);
+                this.tagDefinitions.push(item);
+            });
+            // 添加数据标签
+            tagsDefinition.tags.data.forEach(tag => {
+                const item = new vscode.CompletionItem(tag.name, vscode.CompletionItemKind.Property);
+                item.detail = `数据标签: ${tag.name}`;
+                item.documentation = new vscode.MarkdownString(tag.description);
+                this.tagDefinitions.push(item);
+            });
+            // 添加绘制器标签
+            tagsDefinition.tags.drawer.forEach(tag => {
+                const item = new vscode.CompletionItem(tag.name, vscode.CompletionItemKind.Function);
+                item.detail = `绘制器标签: ${tag.name}`;
+                item.documentation = new vscode.MarkdownString(tag.description);
+                this.tagDefinitions.push(item);
+            });
+            console.log(`成功加载了 ${this.tagDefinitions.length} 个标签定义`);
         }
-        console.log('Not returning completions');
-        return undefined;
+        catch (error) {
+            console.error('加载标签定义失败:', error);
+            vscode.window.showErrorMessage('加载 Shader 标签定义失败，请检查 TagsDefinition.json 文件是否存在且格式正确。');
+        }
     }
+    /**
+     * 提供自动完成项
+     * @param document 当前文档
+     * @param position 光标位置
+     * @returns 自动完成项列表
+     */
+    provideCompletionItems(document, position) {
+        try {
+            const lineText = document.lineAt(position).text;
+            const linePrefix = lineText.substring(0, position.character);
+            const inProperties = this.isInPropertiesBlock(document, position);
+            const atTagPosition = this.isInPropertyTagsPosition(linePrefix);
+            if (inProperties && atTagPosition) {
+                return this.tagDefinitions;
+            }
+            return undefined;
+        }
+        catch (error) {
+            console.error('提供自动完成项时出错:', error);
+            return undefined;
+        }
+    }
+    /**
+     * 检查光标是否在 Properties 块内
+     * @param document 当前文档
+     * @param position 光标位置
+     * @returns 是否在 Properties 块内
+     */
     isInPropertiesBlock(document, position) {
-        // 获取当前行和前后几行内容
-        const range = new vscode.Range(Math.max(0, position.line - 5), 0, Math.min(document.lineCount, position.line + 5), 0);
-        const textAround = document.getText(range);
-        // 检查是否在 Properties { } 块内
-        const propertiesStart = textAround.indexOf('Properties');
-        if (propertiesStart === -1)
+        try {
+            // 获取当前行和前后几行内容
+            const range = new vscode.Range(Math.max(0, position.line - 10), 0, Math.min(document.lineCount, position.line + 10), 0);
+            const textAround = document.getText(range);
+            // 检查是否在 Properties { } 块内
+            const propertiesStart = textAround.indexOf('Properties');
+            if (propertiesStart === -1)
+                return false;
+            const blockStart = textAround.indexOf('{', propertiesStart);
+            if (blockStart === -1)
+                return false;
+            const blockEnd = textAround.indexOf('}', blockStart);
+            if (blockEnd === -1)
+                return false;
+            const cursorPos = document.offsetAt(position) - document.offsetAt(new vscode.Position(range.start.line, 0));
+            return cursorPos > blockStart && cursorPos < blockEnd;
+        }
+        catch (error) {
+            console.error('检查是否在 Properties 块内时出错:', error);
             return false;
-        const blockStart = textAround.indexOf('{', propertiesStart);
-        const blockEnd = textAround.indexOf('}', blockStart);
-        const cursorPos = document.offsetAt(position) - document.offsetAt(new vscode.Position(range.start.line, 0));
-        return cursorPos > blockStart && cursorPos < blockEnd;
+        }
     }
+    /**
+     * 检查光标是否在属性标签位置
+     * @param linePrefix 当前行前缀
+     * @returns 是否在属性标签位置
+     */
     isInPropertyTagsPosition(linePrefix) {
-        // 检查是否在方括号内
-        const lastOpenBracket = linePrefix.lastIndexOf('[');
-        const lastCloseBracket = linePrefix.lastIndexOf(']');
-        return lastOpenBracket !== -1 && (lastCloseBracket === -1 || lastOpenBracket > lastCloseBracket);
+        try {
+            // 检查是否在方括号内
+            const lastOpenBracket = linePrefix.lastIndexOf('[');
+            const lastCloseBracket = linePrefix.lastIndexOf(']');
+            return lastOpenBracket !== -1 && (lastCloseBracket === -1 || lastOpenBracket > lastCloseBracket);
+        }
+        catch (error) {
+            console.error('检查是否在属性标签位置时出错:', error);
+            return false;
+        }
     }
 }
+/**
+ * 激活扩展
+ * @param context 扩展上下文
+ */
 function activate(context) {
-    console.log('Shader Tag Completion extension activated');
-    const provider = vscode.languages.registerCompletionItemProvider('shaderlab', new ShaderTagCompletionProvider(), '[');
-    context.subscriptions.push(provider);
+    console.log('Shader Tag Completion 扩展已激活');
+    try {
+        // 注册自动完成提供程序
+        const provider = vscode.languages.registerCompletionItemProvider('shaderlab', new ShaderTagCompletionProvider(context), '[');
+        context.subscriptions.push(provider);
+        // 注册命令：重新加载标签定义
+        const reloadCommand = vscode.commands.registerCommand('unity-shader-property-tags.reloadTags', () => {
+            try {
+                const provider = new ShaderTagCompletionProvider(context);
+                vscode.window.showInformationMessage('Shader 标签定义已重新加载');
+            }
+            catch (error) {
+                console.error('重新加载标签定义失败:', error);
+                vscode.window.showErrorMessage('重新加载 Shader 标签定义失败');
+            }
+        });
+        context.subscriptions.push(reloadCommand);
+    }
+    catch (error) {
+        console.error('激活扩展失败:', error);
+        vscode.window.showErrorMessage('激活 Shader Tag Completion 扩展失败');
+    }
 }
 exports.activate = activate;
+/**
+ * 停用扩展
+ */
 function deactivate() {
-    console.log('Shader Tag Completion extension deactivated');
+    console.log('Shader Tag Completion 扩展已停用');
 }
 exports.deactivate = deactivate;
 //# sourceMappingURL=extension.js.map

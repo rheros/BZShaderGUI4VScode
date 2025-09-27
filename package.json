@@ -3,7 +3,7 @@
   "displayName": "Unity Shader Property Tags",
   "description": "提供 Unity Shader 文件中自定义 property tag 的补全提示",
   "version": "0.1.0",
-  "publisher": "YourName",
+  "publisher": "BZShaderGUI",
   "engines": {
     "vscode": "^1.60.0"
   },
@@ -29,7 +29,7 @@
     "tags",
     "completion"
   ],
-  "author": "",
+  "author": "BZShaderGUI Team",
   "license": "MIT",
   "devDependencies": {
     "@types/node": "^14.18.63",
@@ -47,6 +47,13 @@
           "ShaderLab",
           "Unity Shader"
         ]
+      }
+    ],
+    "commands": [
+      {
+        "command": "unity-shader-property-tags.reloadTags",
+        "title": "重新加载 Shader 标签定义",
+        "category": "Unity Shader"
       }
     ]
   }

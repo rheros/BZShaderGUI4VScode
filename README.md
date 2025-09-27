@@ -1,12 +1,13 @@
 # Unity Shader Property Tags
 
-这个 VSCode 扩展为 Unity Shader 文件中的自定义 property tag 提供补全提示功能。
+这个 VSCode 扩展为 Unity Shader 文件中的BZShaderGUI 的自定义 propertyag 提供补全提示功能，支持 BZShaderGUI 的所有标签。
 
 ## 功能
 
 - 在 Unity Shader 文件的 Properties 块中，为自定义 property tag 提供智能补全
 - 包含详细的标签说明和文档
 - 支持所有常见的 Unity Shader 文件格式
+- 从 TagsDefinition.json 文件中读取标签定义，便于维护和更新
 
 ## 使用方法
 
@@ -20,7 +21,7 @@ Shader "Custom/MyShader"
 {
     Properties
     {
-        _MainTex ("Texture", 2D) [BZ_  // 此处会显示补全列表
+        _MainTex ("Texture", 2D) [  // 此处输入 [ 后会显示补全列表
     }
     // ...
 }
@@ -28,22 +29,58 @@ Shader "Custom/MyShader"
 
 ## 支持的自定义标签
 
-扩展当前支持以下自定义 property tag：
+扩展当前支持以下类型的标签：
 
-- `BZ_MainTex`: 主纹理标签
-- `BZ_NormalMap`: 法线贴图标签
-- `BZ_Emission`: 自发光标签
-- `BZ_Color`: 颜色标签
-- `BZ_Range`: 范围标签
-- `BZ_Float`: 浮点数标签
-- `BZ_Vector`: 向量标签
-- `BZ_HDR`: HDR颜色标签
-- `BZ_NoScaleOffset`: 无缩放偏移标签
-- `BZ_PerRendererData`: 每渲染器数据标签
+### 分组标签
+
+- `BG(groupName)`: 简单的分组，将属性归并到一个模块内
+- `HG(groupName)`: 水平排列的分组，组内的属性会水平排列
+- `TG(groupName)`: 开关显隐分组，通过Toggle控制组内其他属性的显示与隐藏
+- `FD(groupName)`: 卷展分组，可以折叠/展开的分组
+- `SIF(propertyName)`: 条件显示标签，当指定属性为真/非零时显示
+- `HIF(propertyName)`: 条件隐藏标签，当指定属性为真/非零时隐藏
+
+### 数据标签
+
+- `TT(value)`: 目标值标签，设置一个浮点数目标值
+- `Order(orderValue)`: 排序标签，指定属性的排序优先级
+- `Space(spaceValue)`: 间隔标签，设置当前元素与前一元素的间隔大小
+- `HideLabel`: 隐藏标签，添加此标签的属性不会显示标签文本
+- `TTO(textureName)`: 纹理平铺偏移标签，独立绘制纹理的Tilling和Offset属性
+- `TAC(colorName)`: 纹理与颜色组合标签，将纹理与颜色属性组合显示
+- `MT`: 小纹理标签，纹理属性会以小图标的形式绘制
+- `URL(url)`: URL链接标签，添加一个可点击的URL链接
+- `MB(messageType)`: 消息框标签，显示一个消息框
+- `R`: 重置按钮标签，添加一个重置按钮
+
+### 绘制器标签
+
+- `Dir2D`: 2D方向绘制器，将向量的xy分量以坐标系的形式绘制
+- `MMS(min,max)`: 范围滑动条绘制器，将向量的x和y分量绘制为范围滑动条
+- `ST`: 平铺与偏移绘制器，将向量的四个分量绘制为平铺(xy)和偏移(zw)
+- `V1(name)`: 向量单分量绘制器，只显示向量的一个分量
+- `V2(name1,name2)`: 向量双分量绘制器，显示向量的两个分量
+- `V3(name1,name2,name3)`: 向量三分量绘制器，显示向量的三个分量
+- `V4S(name1,name2,name3,name4)`: 向量分量绘制器，分别显示向量的四个分量
+- `VX`: 向量X分量绘制器，只显示向量的X分量
+- `VXY`: 向量XY分量绘制器，只显示向量的XY分量
+- `VXYZ`: 向量XYZ分量绘制器，只显示向量的XYZ分量
+- `VX_Y`: 向量X_Y分量绘制器，分别显示向量的X和Y分量
+- `VX_YZ`: 向量X_YZ分量绘制器，分别显示向量的X和YZ分量
+- `VX_YZW`: 向量X_YZW分量绘制器，分别显示向量的X和YZW分量
+- `VXY_Z`: 向量XY_Z分量绘制器，分别显示向量的XY和Z分量
+- `VXY_ZW`: 向量XY_ZW分量绘制器，分别显示向量的XY和ZW分量
+- `VXYZ_W`: 向量XYZ_W分量绘制器，分别显示向量的XYZ和W分量
 
 ## 自定义标签
 
-如果你需要添加更多自定义标签，可以修改扩展源代码中的 `customPropertyTags` 数组。
+如果你需要添加更多自定义标签，可以修改 TagsDefinition.json 文件，添加新的标签定义。修改后，可以使用命令面板中的 "Unity Shader: 重新加载 Shader 标签定义" 命令重新加载标签定义。
+
+## 命令
+
+扩展提供以下命令：
+
+- `Unity Shader: 重新加载 Shader 标签定义`: 重新从 TagsDefinition.json 文件中加载标签定义
 
 ## 要求
 
@@ -54,6 +91,13 @@ Shader "Custom/MyShader"
 - 暂无已知问题
 
 ## 发布说明
+
+### 0.2.0
+
+- 从 TagsDefinition.json 文件中读取标签定义，便于维护和更新
+- 添加了重新加载标签定义的命令
+- 改进了错误处理机制
+- 更新了文档，准确反映插件的实际功能
 
 ### 0.1.0
 
