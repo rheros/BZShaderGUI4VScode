@@ -13,7 +13,47 @@ class ShaderTagCompletionProvider {
     constructor(context) {
         this.context = context;
         this.tagDefinitions = [];
+        this.unityBuiltInTags = [];
+        this.loadUnityBuiltInTags();
         this.loadTagDefinitions();
+    }
+    /**
+     * 加载 Unity 内置标签
+     */
+    loadUnityBuiltInTags() {
+        try {
+            // Unity 内置标签定义
+            const unityTags = [
+                { name: "NoScaleOffset", description: "隐藏纹理的Tiling和Offset属性" },
+                { name: "Normal", description: "指示此纹理是法线贴图" },
+                { name: "HDR", description: "指示此颜色属性应使用HDR颜色选择器" },
+                { name: "Gamma", description: "指示此颜色属性应在gamma空间中编辑" },
+                { name: "PerRendererData", description: "指示此属性来自每个渲染器的数据" },
+                { name: "HideInInspector", description: "在Inspector中隐藏此属性" },
+                { name: "MainTexture", description: "指示此纹理是主纹理" },
+                { name: "MainColor", description: "指示此颜色是主颜色" },
+                { name: "Toggle", description: "将浮点数属性显示为开关" },
+                { name: "IntRange", description: "将浮点数属性限制为整数范围" },
+                { name: "PowerSlider", description: "使用幂函数调整滑动条的灵敏度" },
+                { name: "Header(text)", description: "在属性前添加标题" },
+                { name: "Space(pixels)", description: "在属性前添加空间" },
+                { name: "Enum(enum)", description: "将属性显示为枚举下拉列表" },
+                { name: "KeywordEnum(name1,name2,...)", description: "将属性显示为关键字枚举" },
+                { name: "SingleLine", description: "将多行文本属性显示为单行" },
+                { name: "NonModifiableTextureData", description: "指示纹理数据不应被修改" }
+            ];
+            // 创建自动完成项
+            unityTags.forEach(tag => {
+                const item = new vscode.CompletionItem(tag.name, vscode.CompletionItemKind.Keyword);
+                item.detail = `Unity内置标签: ${tag.name}`;
+                item.documentation = new vscode.MarkdownString(tag.description);
+                this.unityBuiltInTags.push(item);
+            });
+            console.log(`成功加载了 ${this.unityBuiltInTags.length} 个Unity内置标签`);
+        }
+        catch (error) {
+            console.error('加载Unity内置标签失败:', error);
+        }
     }
     /**
      * 从 TagsDefinition.json 文件中加载标签定义
@@ -31,22 +71,28 @@ class ShaderTagCompletionProvider {
             // 添加分组标签
             tagsDefinition.tags.group.forEach(tag => {
                 const item = new vscode.CompletionItem(tag.name, vscode.CompletionItemKind.Keyword);
-                item.detail = `分组标签: ${tag.name}`;
-                item.documentation = new vscode.MarkdownString(tag.description);
+                item.detail = `BZ分组标签: ${tag.name}`;
+                item.documentation = new vscode.MarkdownString(`[BZShaderGUI]
+
+${tag.description}`);
                 this.tagDefinitions.push(item);
             });
             // 添加数据标签
             tagsDefinition.tags.data.forEach(tag => {
                 const item = new vscode.CompletionItem(tag.name, vscode.CompletionItemKind.Property);
-                item.detail = `数据标签: ${tag.name}`;
-                item.documentation = new vscode.MarkdownString(tag.description);
+                item.detail = `BZ数据标签: ${tag.name}`;
+                item.documentation = new vscode.MarkdownString(`[BZShaderGUI]
+
+${tag.description}`);
                 this.tagDefinitions.push(item);
             });
             // 添加绘制器标签
             tagsDefinition.tags.drawer.forEach(tag => {
                 const item = new vscode.CompletionItem(tag.name, vscode.CompletionItemKind.Function);
-                item.detail = `绘制器标签: ${tag.name}`;
-                item.documentation = new vscode.MarkdownString(tag.description);
+                item.detail = `BZ绘制器标签: ${tag.name}`;
+                item.documentation = new vscode.MarkdownString(`[BZShaderGUI]
+
+${tag.description}`);
                 this.tagDefinitions.push(item);
             });
             console.log(`成功加载了 ${this.tagDefinitions.length} 个标签定义`);
@@ -69,7 +115,8 @@ class ShaderTagCompletionProvider {
             const inProperties = this.isInPropertiesBlock(document, position);
             const atTagPosition = this.isInPropertyTagsPosition(linePrefix);
             if (inProperties && atTagPosition) {
-                return this.tagDefinitions;
+                // 合并 Unity 内置标签和自定义标签
+                return [...this.unityBuiltInTags, ...this.tagDefinitions];
             }
             return undefined;
         }
