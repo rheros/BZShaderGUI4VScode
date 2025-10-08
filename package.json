@@ -14,7 +14,7 @@
     "Other"
   ],
   "activationEvents": [
-    "onLanguage:shaderlab"
+    "*"
   ],
   "main": "./out/extension.js",
   "scripts": {

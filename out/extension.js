@@ -60,22 +60,21 @@ class ShaderTagCompletionProvider {
      */
     loadTagDefinitions() {
         try {
-            // 获取 TagsDefinition.json 文件的路径
-            // 使用更可靠的方式获取文件路径
-            const tagsDefinitionPath = path.join(__dirname, '..', 'TagsDefinition.json');
+            // 优先使用扩展路径加载文件（适用于发布版本）
+            const tagsDefinitionPath = path.join(this.context.extensionPath, 'TagsDefinition.json');
             // 检查文件是否存在
             if (!fs.existsSync(tagsDefinitionPath)) {
                 console.error('TagsDefinition.json 文件不存在:', tagsDefinitionPath);
-                // 尝试备用路径
-                const altPath = path.join(this.context.extensionPath, 'TagsDefinition.json');
-                if (fs.existsSync(altPath)) {
-                    console.log('使用备用路径:', altPath);
-                    const fileContent = fs.readFileSync(altPath, 'utf8');
+                // 尝试开发环境路径
+                const devPath = path.join(__dirname, '..', 'TagsDefinition.json');
+                if (fs.existsSync(devPath)) {
+                    console.log('使用开发环境路径:', devPath);
+                    const fileContent = fs.readFileSync(devPath, 'utf8');
                     this.parseTagDefinitions(fileContent);
                     return;
                 }
                 else {
-                    throw new Error(`TagsDefinition.json 文件不存在。路径1: ${tagsDefinitionPath}, 路径2: ${altPath}`);
+                    throw new Error(`TagsDefinition.json 文件不存在。发布路径: ${tagsDefinitionPath}, 开发路径: ${devPath}`);
                 }
             }
             // 读取文件内容
@@ -236,8 +235,8 @@ function activate(context) {
     try {
         // 创建补全提供程序实例
         const completionProvider = new ShaderTagCompletionProvider(context);
-        // 确保只注册一个补全提供程序
-        const provider = vscode.languages.registerCompletionItemProvider({ scheme: 'file', language: 'shaderlab' }, completionProvider, '[' // 只在输入 [ 时触发
+        // 确保只注册一个补全提供程序 - 使用更宽松的匹配条件
+        const provider = vscode.languages.registerCompletionItemProvider({ scheme: 'file', pattern: '**/*.shader' }, completionProvider, '[' // 只在输入 [ 时触发
         );
         context.subscriptions.push(provider);
         // 确保没有重复注册
