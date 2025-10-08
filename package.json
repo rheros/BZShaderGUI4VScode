@@ -4,6 +4,7 @@
   "description": "提供 Unity Shader 文件中自定义 property tag 的补全提示",
   "version": "0.2.0",
   "publisher": "BZShaderGUI",
+  "icon": "icon.png",
   "engines": {
     "vscode": "^1.104.0"
   },
