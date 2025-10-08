@@ -1,6 +1,6 @@
 {
-  "name": "unity-shader-property-tags",
-  "displayName": "Unity Shader Property Tags",
+  "name": "BZShaderGUI",
+  "displayName": "BZShaderGUI",
   "description": "提供 Unity Shader 文件中自定义 property tag 的补全提示",
   "version": "0.2.0",
   "publisher": "BZShaderGUI",
@@ -33,7 +33,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "http://192.168.1.75:11080/homedev/bzshaderguiforvscode.git"
+    "url": "https://github.com/BZShaderGUI/bzshaderguiforvscode.git"
   },
   "devDependencies": {
     "@types/node": "^14.18.63",
@@ -50,7 +50,8 @@
         "aliases": [
           "ShaderLab",
           "Unity Shader"
-        ]
+        ],
+        "configuration": "./language-configuration.json"
       }
     ],
     "commands": [

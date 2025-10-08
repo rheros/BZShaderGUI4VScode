@@ -149,6 +149,7 @@ ${tag.description}`);
             const inProperties = this.isInPropertiesBlock(document, position);
             const atTagPosition = this.isInPropertyTagsPosition(linePrefix);
             
+            // 只有在Properties块内且在标签位置时才提供补全
             if (inProperties && atTagPosition) {
                 // 合并 Unity 内置标签和自定义标签
                 return [...this.unityBuiltInTags, ...this.tagDefinitions];
@@ -169,26 +170,53 @@ ${tag.description}`);
      */
     private isInPropertiesBlock(document: vscode.TextDocument, position: vscode.Position): boolean {
         try {
-            // 获取当前行和前后几行内容
-            const range = new vscode.Range(
-                Math.max(0, position.line - 10), 0,
-                Math.min(document.lineCount, position.line + 10), 0
-            );
-            const textAround = document.getText(range);
+            let propertiesStartLine = -1;
+            let propertiesBlockStart = -1;
+            let propertiesBlockEnd = -1;
             
-            // 检查是否在 Properties { } 块内
-            const propertiesStart = textAround.indexOf('Properties');
-            if (propertiesStart === -1) return false;
+            // 向上查找 Properties 关键字
+            for (let i = position.line; i >= 0; i--) {
+                const line = document.lineAt(i).text;
+                if (line.includes('Properties')) {
+                    propertiesStartLine = i;
+                    break;
+                }
+            }
             
-            const blockStart = textAround.indexOf('{', propertiesStart);
-            if (blockStart === -1) return false;
+            if (propertiesStartLine === -1) return false;
             
-            const blockEnd = textAround.indexOf('}', blockStart);
-            if (blockEnd === -1) return false;
+            // 从 Properties 行开始查找开始大括号
+            for (let i = propertiesStartLine; i < document.lineCount; i++) {
+                const line = document.lineAt(i).text;
+                const braceIndex = line.indexOf('{');
+                if (braceIndex !== -1) {
+                    propertiesBlockStart = i;
+                    break;
+                }
+            }
             
-            const cursorPos = document.offsetAt(position) - document.offsetAt(new vscode.Position(range.start.line, 0));
+            if (propertiesBlockStart === -1) return false;
             
-            return cursorPos > blockStart && cursorPos < blockEnd;
+            // 从开始大括号后查找结束大括号
+            let braceCount = 0;
+            for (let i = propertiesBlockStart; i < document.lineCount; i++) {
+                const line = document.lineAt(i).text;
+                for (const char of line) {
+                    if (char === '{') braceCount++;
+                    else if (char === '}') {
+                        braceCount--;
+                        if (braceCount === 0) {
+                            propertiesBlockEnd = i;
+                            break;
+                        }
+                    }
+                }
+                if (propertiesBlockEnd !== -1) break;
+            }
+            
+            // 检查当前位置是否在 Properties 块内
+            return position.line > propertiesBlockStart && 
+                   (propertiesBlockEnd === -1 || position.line < propertiesBlockEnd);
         } catch (error) {
             console.error('检查是否在 Properties 块内时出错:', error);
             return false;
@@ -202,9 +230,11 @@ ${tag.description}`);
      */
     private isInPropertyTagsPosition(linePrefix: string): boolean {
         try {
-            // 检查是否在方括号内
+            // 检查是否在方括号内，或者刚输入了 [
             const lastOpenBracket = linePrefix.lastIndexOf('[');
             const lastCloseBracket = linePrefix.lastIndexOf(']');
+            
+            // 如果最后一个字符是 [ 或者在未闭合的 [ 内
             return lastOpenBracket !== -1 && (lastCloseBracket === -1 || lastOpenBracket > lastCloseBracket);
         } catch (error) {
             console.error('检查是否在属性标签位置时出错:', error);
@@ -218,33 +248,51 @@ ${tag.description}`);
  * @param context 扩展上下文
  */
 export function activate(context: vscode.ExtensionContext) {
-    console.log('Shader Tag Completion 扩展已激活');
+    console.log('BZShaderGUI 扩展已激活');
     
     try {
-        // 注册自动完成提供程序
+        // 创建补全提供程序实例
+        const completionProvider = new ShaderTagCompletionProvider(context);
+        
+        // 确保只注册一个补全提供程序
         const provider = vscode.languages.registerCompletionItemProvider(
-            'shaderlab',
-            new ShaderTagCompletionProvider(context),
-            '['
+            { scheme: 'file', language: 'shaderlab' },
+            completionProvider,
+            '[' // 只在输入 [ 时触发
         );
         
         context.subscriptions.push(provider);
         
-        // 注册命令：重新加载标签定义
-        const reloadCommand = vscode.commands.registerCommand('unity-shader-property-tags.reloadTags', () => {
-            try {
-                const provider = new ShaderTagCompletionProvider(context);
-                vscode.window.showInformationMessage('Shader 标签定义已重新加载');
-            } catch (error) {
-                console.error('重新加载标签定义失败:', error);
-                vscode.window.showErrorMessage('重新加载 Shader 标签定义失败');
-            }
-        });
+        // 确保没有重复注册
+        const existingProviders = context.subscriptions.filter(
+            sub => sub instanceof vscode.Disposable && 
+                  sub.toString().includes('CompletionItemProvider')
+        );
         
-        context.subscriptions.push(reloadCommand);
+        if (existingProviders.length > 1) {
+            // 移除多余的提供程序
+            for (let i = 1; i < existingProviders.length; i++) {
+                existingProviders[i].dispose();
+            }
+        }
+        
+        // 确保命令只注册一次
+        if (!vscode.commands.getCommands().then(commands => commands.includes('unity-shader-property-tags.reloadTags'))) {
+            const reloadCommand = vscode.commands.registerCommand('unity-shader-property-tags.reloadTags', () => {
+                try {
+                    const provider = new ShaderTagCompletionProvider(context);
+                    vscode.window.showInformationMessage('Shader 标签定义已重新加载');
+                } catch (error) {
+                    console.error('重新加载标签定义失败:', error);
+                    vscode.window.showErrorMessage('重新加载 Shader 标签定义失败');
+                }
+            });
+            context.subscriptions.push(reloadCommand);
+        }
+        
     } catch (error) {
         console.error('激活扩展失败:', error);
-        vscode.window.showErrorMessage('激活 Shader Tag Completion 扩展失败');
+        vscode.window.showErrorMessage('激活 BZShaderGUI 扩展失败: ' + (error instanceof Error ? error.message : String(error)));
     }
 }
 
@@ -252,5 +300,5 @@ export function activate(context: vscode.ExtensionContext) {
  * 停用扩展
  */
 export function deactivate() {
-    console.log('Shader Tag Completion 扩展已停用');
+    console.log('BZShaderGUI 扩展已停用');
 }

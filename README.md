@@ -91,6 +91,24 @@ Shader "Custom/MyShader"
 
 - 暂无已知问题
 
+## 项目结构
+
+```
+bzshaderguiforvscode/
+├── src/                    # 源代码目录
+├── out/                    # 编译输出目录  
+├── dist/                   # 打包发布目录
+├── test/                   # 测试文件目录
+├── docs/                   # 文档目录
+├── package.json           # 项目配置
+├── TagsDefinition.json    # 标签定义文件
+└── README.md              # 项目说明
+```
+
+## 开发文档
+
+详细的开发、打包和测试流程请参考：[开发指南](docs/DEVELOPMENT_GUIDE.md)
+
 ## 发布说明
 
 ### 0.2.0
@@ -99,6 +117,7 @@ Shader "Custom/MyShader"
 - 添加了重新加载标签定义的命令
 - 改进了错误处理机制
 - 更新了文档，准确反映插件的实际功能
+- 优化了项目目录结构
 
 ### 0.1.0
 
