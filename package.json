@@ -2,7 +2,7 @@
   "name": "BZShaderGUI",
   "displayName": "BZShaderGUI",
   "description": "提供 Unity Shader 文件中自定义 property tag 的补全提示",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "publisher": "baozouta",
   "icon": "icon.png",
   "engines": {
