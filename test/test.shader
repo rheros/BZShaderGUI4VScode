@@ -2,12 +2,12 @@ Shader "Custom/TestShader"
 {
     Properties
     {
-        
+        []
         _MainTex ("Texture", 2D) = "white" {}
         _Color ("Color", Color) = (1,1,1,1)
         _Value ("Value", Float) = 1.0
         // 在这里输入 [ 应该会触发自动补全
-        _TestProp ("Test Property", Float) [
+        _TestProp ("Test Property", Float)
     }
     
     SubShader
@@ -17,6 +17,7 @@ Shader "Custom/TestShader"
 
         Pass
         {
+            
             CGPROGRAM
             #pragma vertex vert
             #pragma fragment frag

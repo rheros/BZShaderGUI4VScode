@@ -61,46 +61,69 @@ class ShaderTagCompletionProvider {
     loadTagDefinitions() {
         try {
             // 获取 TagsDefinition.json 文件的路径
-            const tagsDefinitionPath = path.join(this.context.extensionPath, 'TagsDefinition.json');
+            // 使用更可靠的方式获取文件路径
+            const tagsDefinitionPath = path.join(__dirname, '..', 'TagsDefinition.json');
+            // 检查文件是否存在
+            if (!fs.existsSync(tagsDefinitionPath)) {
+                console.error('TagsDefinition.json 文件不存在:', tagsDefinitionPath);
+                // 尝试备用路径
+                const altPath = path.join(this.context.extensionPath, 'TagsDefinition.json');
+                if (fs.existsSync(altPath)) {
+                    console.log('使用备用路径:', altPath);
+                    const fileContent = fs.readFileSync(altPath, 'utf8');
+                    this.parseTagDefinitions(fileContent);
+                    return;
+                }
+                else {
+                    throw new Error(`TagsDefinition.json 文件不存在。路径1: ${tagsDefinitionPath}, 路径2: ${altPath}`);
+                }
+            }
             // 读取文件内容
             const fileContent = fs.readFileSync(tagsDefinitionPath, 'utf8');
-            // 解析 JSON 内容
-            const tagsDefinition = JSON.parse(fileContent);
-            // 清空现有标签定义
-            this.tagDefinitions = [];
-            // 添加分组标签
-            tagsDefinition.tags.group.forEach(tag => {
-                const item = new vscode.CompletionItem(tag.name, vscode.CompletionItemKind.Keyword);
-                item.detail = `BZ分组标签: ${tag.name}`;
-                item.documentation = new vscode.MarkdownString(`[BZShaderGUI]
-
-${tag.description}`);
-                this.tagDefinitions.push(item);
-            });
-            // 添加数据标签
-            tagsDefinition.tags.data.forEach(tag => {
-                const item = new vscode.CompletionItem(tag.name, vscode.CompletionItemKind.Property);
-                item.detail = `BZ数据标签: ${tag.name}`;
-                item.documentation = new vscode.MarkdownString(`[BZShaderGUI]
-
-${tag.description}`);
-                this.tagDefinitions.push(item);
-            });
-            // 添加绘制器标签
-            tagsDefinition.tags.drawer.forEach(tag => {
-                const item = new vscode.CompletionItem(tag.name, vscode.CompletionItemKind.Function);
-                item.detail = `BZ绘制器标签: ${tag.name}`;
-                item.documentation = new vscode.MarkdownString(`[BZShaderGUI]
-
-${tag.description}`);
-                this.tagDefinitions.push(item);
-            });
-            console.log(`成功加载了 ${this.tagDefinitions.length} 个标签定义`);
+            this.parseTagDefinitions(fileContent);
         }
         catch (error) {
             console.error('加载标签定义失败:', error);
             vscode.window.showErrorMessage('加载 Shader 标签定义失败，请检查 TagsDefinition.json 文件是否存在且格式正确。');
         }
+    }
+    /**
+     * 解析标签定义内容
+     * @param fileContent 文件内容
+     */
+    parseTagDefinitions(fileContent) {
+        // 解析 JSON 内容
+        const tagsDefinition = JSON.parse(fileContent);
+        // 清空现有标签定义
+        this.tagDefinitions = [];
+        // 添加分组标签
+        tagsDefinition.tags.group.forEach(tag => {
+            const item = new vscode.CompletionItem(tag.name, vscode.CompletionItemKind.Keyword);
+            item.detail = `BZ分组标签: ${tag.name}`;
+            item.documentation = new vscode.MarkdownString(`[BZShaderGUI]
+
+${tag.description}`);
+            this.tagDefinitions.push(item);
+        });
+        // 添加数据标签
+        tagsDefinition.tags.data.forEach(tag => {
+            const item = new vscode.CompletionItem(tag.name, vscode.CompletionItemKind.Property);
+            item.detail = `BZ数据标签: ${tag.name}`;
+            item.documentation = new vscode.MarkdownString(`[BZShaderGUI]
+
+${tag.description}`);
+            this.tagDefinitions.push(item);
+        });
+        // 添加绘制器标签
+        tagsDefinition.tags.drawer.forEach(tag => {
+            const item = new vscode.CompletionItem(tag.name, vscode.CompletionItemKind.Function);
+            item.detail = `BZ绘制器标签: ${tag.name}`;
+            item.documentation = new vscode.MarkdownString(`[BZShaderGUI]
+
+${tag.description}`);
+            this.tagDefinitions.push(item);
+        });
+        console.log(`成功加载了 ${this.tagDefinitions.length} 个标签定义`);
     }
     /**
      * 提供自动完成项
