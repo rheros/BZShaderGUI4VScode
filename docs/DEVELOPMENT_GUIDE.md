@@ -170,3 +170,58 @@ npm audit
 ## 联系方式
 - 项目仓库: https://github.com/BZShaderGUI/bzshaderguiforvscode
 - 问题反馈: GitHub Issues
+
+## 发布版本调试经验
+
+### 发布版本无法自动提示的问题修复
+
+**问题现象**：本地打包的扩展可以正常自动提示，但发布到商城的版本无法自动提示。
+
+**根本原因分析**：
+1. **文件路径解析差异**：发布版本和开发版本的文件路径结构不同
+   - 开发环境：使用 `__dirname` 和相对路径
+   - 发布环境：应使用 `context.extensionPath` 获取扩展安装路径
+
+2. **激活事件限制**：`onLanguage:shaderlab` 可能不准确或无法正确激活
+3. **文件匹配模式**：发布版本的文件关联可能与开发环境不同
+
+**解决方案**：
+1. **文件路径解析优化**：
+   ```typescript
+   // 优先使用扩展路径（适用于发布版本）
+   const tagsDefinitionPath = path.join(this.context.extensionPath, 'TagsDefinition.json');
+   
+   // 备用开发环境路径
+   const devPath = path.join(__dirname, '..', 'TagsDefinition.json');
+   ```
+
+2. **激活事件配置**：
+   - 使用 `"*"` 激活事件确保扩展激活（注意性能影响）
+   - 或者使用更精确的激活条件
+
+3. **文件匹配模式优化**：
+   ```typescript
+   // 使用更宽松的匹配条件
+   const provider = vscode.languages.registerCompletionItemProvider(
+       { scheme: 'file', pattern: '**/*.shader' },
+       completionProvider,
+       '['
+   );
+   ```
+
+4. **确保资源文件包含**：
+   - 修改 `.vscodeignore` 文件，确保关键资源文件不被忽略
+   - 添加 `!TagsDefinition.json` 确保文件包含在发布包中
+
+**关键检查点**：
+- ✅ 发布包中是否包含所有必要的资源文件
+- ✅ 文件路径解析是否适用于发布环境
+- ✅ 激活事件是否能正确触发
+- ✅ 自动完成提供程序是否能正确注册
+
+### 调试建议
+
+1. **本地测试**：使用 `npx vsce package` 打包后手动安装测试
+2. **文件检查**：解压 `.vsix` 文件检查文件结构是否正确
+3. **日志调试**：在扩展中添加详细的日志输出，帮助诊断问题
+4. **环境差异**：特别注意开发环境和发布环境的路径差异
