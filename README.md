@@ -92,10 +92,16 @@ Shader "Custom/MyShader"
 
 - 暂无已知问题
 
+## 项目信息
+
+- **GitHub仓库**: https://github.com/BZTATech/BZShaderGUI4VScode
+- **官方网站**: http://www.bzta.top/
+- **Unity Asset Store**: https://assetstore.unity.com/packages/tools/gui/bzshadergui-279195
+
 ## 项目结构
 
 ```
-bzshaderguiforvscode/
+BZShaderGUI4VScode/
 ├── src/                    # 源代码目录
 ├── out/                    # 编译输出目录  
 ├── dist/                   # 打包发布目录

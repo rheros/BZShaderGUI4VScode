@@ -175,8 +175,10 @@ npm audit
 4. 提交Pull Request
 
 ## 联系方式
-- 项目仓库: https://github.com/BZShaderGUI/bzshaderguiforvscode
-- 问题反馈: GitHub Issues
+- **GitHub仓库**: https://github.com/BZTATech/BZShaderGUI4VScode
+- **官方网站**: http://www.bzta.top/
+- **Unity Asset Store**: https://assetstore.unity.com/packages/tools/gui/bzshadergui-279195
+- **问题反馈**: GitHub Issues
 
 ## 发布版本调试经验
 
