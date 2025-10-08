@@ -7,8 +7,8 @@ bzshaderguiforvscode/
 ├── src/                    # 源代码目录
 │   └── extension.ts        # 主扩展文件
 ├── out/                    # 编译输出目录
-├── dist/                   # 打包发布目录
-│   └── BZShaderGUI-*.vsix # 打包文件
+├── dist/                   # 打包发布目录（存放所有发布包）
+│   └── BZShaderGUI-*.vsix # 打包文件（必须移动到此目录）
 ├── test/                   # 测试文件目录
 │   └── test.shader        # 测试用例
 ├── docs/                   # 文档目录
@@ -56,6 +56,9 @@ npm run compile
 ```bash
 # 打包扩展
 vsce package
+
+# 将打包结果移动到dist目录
+mv BZShaderGUI-*.vsix dist/
 
 # 安装到本地VSCode
 code --install-extension dist/BZShaderGUI-*.vsix --force
@@ -118,6 +121,9 @@ npm run compile
 # 创建发布包
 vsce package
 
+# 将打包结果移动到dist目录（规范存放）
+mv BZShaderGUI-*.vsix dist/
+
 # 发布到市场
 vsce publish
 ```
@@ -127,6 +133,7 @@ vsce publish
 - [ ] 所有测试通过
 - [ ] README文档已更新
 - [ ] CHANGELOG已记录
+- [ ] 打包文件已正确存放在dist目录
 
 ## 代码规范
 
